@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
 
-const { assignSubject ,  getSubjectsForTeacher } = require('../controllers/subjectController');
+const { assignSubject ,  getSubjectsForTeacher , getMySubjects} = require('../controllers/subjectController');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/role');
 
 router.get(
-    '/mySubjects',
+    '/getMySubjects',
     protect,
     authorize('teacher','admin'),
     getSubjectsForTeacher

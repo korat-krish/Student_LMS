@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const generateToken = require('../utils/generateToken');
 const registerStudent = async (req, res) => {
     try {
-        const { name, email, password ,role} = req.body;
+        const { name, email, password, role } = req.body;
 
         if (!name || !email || !password) {
             return res.status(400).json({ message: 'Please provide all required fields' });
@@ -85,29 +85,55 @@ const getAllStudents = async (req, res) => {
 };
 
 const studentDashboard = async (req, res) => {
-  try {
-    res.status(200).json({
-      success: true,
-      message: 'Welcome to Student Dashboard 🎓',
-      student: {
-        id: req.user._id,
-        name: req.user.name,
-        email: req.user.email,
-        role: req.user.role
-      }
-      
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
-  }
+    try {
+        res.status(200).json({
+            success: true,
+            message: 'Welcome to Student Dashboard 🎓',
+            student: {
+                id: req.user._id,
+                name: req.user.name,
+                email: req.user.email,
+                role: req.user.role
+            }
+
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
 };
 
+const sdelete = async (req, res) => {
+    try { 
+        const studentId = req.params.id;
+
+        const student = await Student.findById(studentId);
+
+        if (!student) {
+            return res.status(404).json({ message: 'student not found' })
+        }
+
+        student.isActive = false;
+        await student.save();
+
+        res.status(200).json({
+            messege: 'student deactivated successfully',
+        });
+
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+}
 module.exports = {
     registerStudent,
     loginStudent,
     getAllStudents,
-    studentDashboard
-}
+    studentDashboard,
+    sdelete
+};

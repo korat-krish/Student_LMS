@@ -50,4 +50,20 @@ const getSubjectsForTeacher = async (req, res) => {
   }
 };
 
-module.exports = { assignSubject,getSubjectsForTeacher };
+const getMySubjects = async (req, res) => {
+  try {
+    const subjects = await Subject.find({ teacher: req.user._id })
+      .populate('standard', 'name')
+      .populate('assignedBy', 'name email');
+
+      req.status(200).json({
+        success: true,
+        count: subjects.length,
+        subjects
+      });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+
+}
+module.exports = { assignSubject,getSubjectsForTeacher ,getMySubjects};

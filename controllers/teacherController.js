@@ -1,3 +1,4 @@
+const Teacher = require('../models/userModel');
 const teacherDashboard = async (req, res) => {
   try {
     res.status(200).json({
@@ -24,4 +25,26 @@ const teacherDashboard = async (req, res) => {
   }
 };
 
-module.exports = { teacherDashboard };
+const tdelete = async (req, res) => {
+  try {
+    const teacherId = req.params.id;
+
+    const teacher = await Teacher.findById(teacherId);
+
+    if (!teacher) {
+      return res.status(404).json({ message: 'teacher not found' })
+    }
+    teacher.isActive = false;
+    await teacher.save();
+    res.status(200).json({
+      messege: 'teacher deactivated successfully',
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+}
+
+module.exports = { teacherDashboard, tdelete };
